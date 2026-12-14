@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ed">
+<meta name="description" content="Ghi trực tiếp nốt nhạc, lực phím và pedal từ đàn piano điện tử thành tệp MIDI. Xử lý ngay trong trình duyệt.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Phím • Thu piano MIDI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%23143431'/%3E%3Cpath d='M10 10v28m7-15v15m7-28v28m7-15v15m7-14v14' fill='none' stroke='%23f8f4e6' stroke-width='4'/%3E%3Ccircle cx='36' cy='13' r='5' fill='%23f69565'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box} [hidden]{display:none!important}
+:root{font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif;color:#14332f;background:#f6f4ed;--pine:#173b34;--rule:#d9d9cd;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--peach:#ff9a72;--mint:#8be7bc}
+body{margin:0;padding:0 0 env(safe-area-inset-bottom);-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit;max-width:100%}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 18px;white-space:nowrap;border:1px solid transparent;border-radius:11px;font-size:.915rem;font-weight:650;background:transparent;transition:background-color .18s,transform .14s}
+button:not(:disabled):active{transform:translateY(1px)}
+button:disabled{cursor:not-allowed;opacity:.48}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #d46e45;outline-offset:3px}
+button:hover:not(:disabled){filter:brightness(.95)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+.wrap{width:min(1050px,calc(100% - 72px));margin:auto}
+header,.brand,.connect,.transport,.status,.smallread,.caption,.sectionbar,#storage,.take,.actions,footer,.dialogtop{display:flex;align-items:center}
+header,.sectionbar,.status,.caption,footer,.dialogtop{justify-content:space-between}
+header{height:92px}
+.brand{gap:11px;font-weight:750;letter-spacing:-1.3px;font-size:1.6rem}
+.brand svg{width:38px;height:38px}
+.sep{height:21px;border-left:1px solid #c8ccc2;margin:0 5px}
+.subbrand{font-size:.92rem;letter-spacing:0;font-weight:500;color:#51655b}
+.flat{font-weight:550;padding:8px 0;font-size:.9rem}
+.flat:hover{text-decoration:underline}
+.connect{gap:16px;margin:5px 0 16px;background:#fffefa;border-radius:17px;padding:17px 22px;border:1px solid var(--rule)}
+.port{background:#e8f0e9;display:grid;place-items:center;color:#315e4f;width:44px;height:44px;border-radius:50%;flex:none}
+.port .ico{width:24px;height:24px}
+.device{flex:1;min-width:0}
+#devName,#input{font-weight:700;font-size:1.015rem}
+#devInfo{font-size:.88rem;color:#52665c;margin-top:2px;overflow-wrap:anywhere}
+#input{background:transparent;border:0;padding:2px 22px 2px 0;max-width:100%;text-overflow:ellipsis}
+.primary,.rec{background:var(--pine);color:#fffdf4}
+.studio{border:1px solid #d7d8cc;background:#fffefa;border-radius:23px;box-shadow:0 8px 23px #15382d07;overflow:hidden}
+.screen{background:radial-gradient(ellipse at 55% 125%,#28564c77,transparent 74%),linear-gradient(120deg,#102b27,#183a33);padding:23px 32px 15px;color:#f4f5e9}
+.status{font-weight:650;color:#bdd4c6;font-size:.73rem;line-height:1.4;letter-spacing:1.3px;text-transform:uppercase}
+.status span{display:flex;align-items:center;gap:10px}
+#lamp{background:#829b90;border:1px solid #bad0c778;width:8px;height:8px;border-radius:50%}
+#lamp[data-state="on"]{background:#87eab7;box-shadow:0 0 10px #84e7af99}
+#lamp[data-state="rec"]{background:#ff8f73;box-shadow:0 0 10px #ff926d99;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #ff967b24}}
+#meta{color:#abc7b9;letter-spacing:1.4px;font:600 .71rem var(--mono)}
+.readings{display:grid;grid-template-columns:1fr minmax(320px,44%);align-items:center;column-gap:48px;margin:12px 0 19px}
+#clock{font:500 clamp(2.75rem,7vw,5.1rem)/1.07 var(--mono);letter-spacing:-.067em;white-space:nowrap;font-variant-numeric:tabular-nums}
+#clock span{color:var(--mint);font-size:.63em;letter-spacing:-.055em}
+.smallread{font-size:.86rem;color:#c3d5ca;gap:13px;font-variant-numeric:tabular-nums;margin-top:7px}
+.tinysep{height:13px;width:1px;background:#608477}
+.meters{display:grid;gap:17px}
+.meter>div:first-child{display:flex;align-items:baseline;gap:9px;font-size:.9rem;color:#edf7ed;font-weight:600}
+.unit,.max{font-size:.75rem;letter-spacing:.3px;font-weight:400;color:#a7c5b9}
+.meter output{font:600 1.12rem var(--mono);margin-left:auto}
+.max{font:400 .82rem var(--mono);margin-left:-7px}
+.bar{height:7px;margin-top:6px;background:#39594f;border-radius:1px;mask:repeating-linear-gradient(to right,black 0 calc(3.125% - 2px),transparent calc(3.125% - 2px) 3.125%)}
+.bar span{display:block;height:100%;width:0;background:var(--mint)}
+#velbar{background:var(--peach)}
+.monitor{position:relative;border:1px solid #ffffff24;border-radius:8px;overflow:hidden;isolation:isolate;background:#0b211e;box-shadow:inset 0 7px 17px #051a1759,0 1px 0 #ffffff36}
+.scale{position:absolute;inset:0;background-image:linear-gradient(90deg,#a6e3cc12 1px,transparent 1px),linear-gradient(0deg,#a6e3cc0c 1px,transparent 1px);background-size:calc(100% / 52) 100%,100% 22px;background-position:left top}
+#roll{position:relative;display:block;width:100%;height:84px}
+#guide{position:absolute;left:0;right:0;top:31px;text-align:center;color:#a2bfb2;font-size:.86rem}
+#keyboard{height:85px;position:relative;display:flex;background:#091815;gap:0;border-top:3px solid #a55f4d;box-shadow:0 -1px 10px #0003}
+.key{height:100%;position:relative;flex:1;min-width:0;background:linear-gradient(#cfcfc0,#f8f6ec 24%,#fffdf5 93%,#e0dfd2 96%);border-right:1px solid #172c28ab;border-radius:0 0 3px 3px;box-shadow:inset 0 -3px #bdbfaf}
+.key.black{z-index:2;width:1.22%;position:absolute;height:61%;background:linear-gradient(90deg,#0e1b19,#23332f 28%,#182422 78%,#101c19);border-radius:0 0 3px 3px;box-shadow:0 3px 2px #00100c55,inset 0 -4px #09120f,inset 0 -6px #52605a}
+.key.pressed{background:linear-gradient(#fbd3b1,#ff966e);box-shadow:inset 0 -3px #bf5d3b}
+.black.pressed{background:linear-gradient(#d95c32,#ff996e);box-shadow:inset 0 -4px #a64e32}
+.key em{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);font:normal 9px var(--mono);color:#516561}
+.caption{margin-top:11px;color:#b4cbbf;letter-spacing:.5px;font:400 .71rem var(--mono)}
+.caption b{font-weight:400;color:#96b9a9}
+.caption output{color:#e6f6eb}
+.line{display:inline-block;vertical-align:middle;border-bottom:1px solid #82978b;width:24px;margin:0 3px}
+.transport{padding:17px 24px;gap:11px}
+.rec{min-width:168px;min-height:48px;font-size:1rem}
+.rec .dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#ff9773}
+.rec.busy{background:#a73122}
+.rec.busy .dot{border-radius:2px;background:#fff}
+.sample,.symbol{border-color:var(--rule);background:#fffefa}
+.sample .ico{height:17px;width:17px}
+.symbol{width:44px;padding:0;min-width:44px}
+.danger{background:#ae3424;color:white}
+#hint{margin-left:auto;color:#52665d;font-size:.84rem;text-align:right}
+#notice{border-left:3px solid #348064;padding:9px 13px;color:#265943;background:#e4efe5;font-size:.91rem;border-radius:4px;margin:14px 0 0}
+#notice.warn{border-color:#c05c36;background:#f9eadd;color:#823b26}
+.library{margin-top:27px}
+h2{margin:0;font-size:1.22rem;letter-spacing:-.45px}
+#takeCount{font-size:.78rem;font-weight:650;background:#e2e7de;padding:3px 8px;border-radius:20px;vertical-align:middle;letter-spacing:0;margin-left:5px}
+#storage{gap:5px;color:#53675d;font-size:.84rem}
+#storage .ico{width:16px}
+#takes{margin-top:12px;display:grid;gap:9px}
+.empty{background:#f0f0e8;border:1px dashed #c6cbbe;border-radius:13px;color:#52665e;display:flex;gap:12px;justify-content:center;align-items:center;padding:24px 18px;font-size:.913rem}
+.empty .ico{width:22px;height:22px}
+.take{gap:15px;background:#fffefa;border:1px solid #d7dbd0;border-radius:15px;padding:16px 18px}
+.take.playing{border-color:#4f9079;background:#f8fff9}
+.take-name{font-weight:700;overflow-wrap:anywhere}
+.details{flex:1;min-width:0}
+.take-info{overflow-wrap:anywhere;color:#52675e;font-size:.835rem;margin-top:3px}
+.take .music{width:42px;height:42px;display:grid;place-items:center;background:#e6f0e9;border-radius:10px}
+.actions{gap:8px}
+.delete{border-color:transparent;background:transparent;color:#696e66}
+.delete:hover{color:#c14f30}
+footer{font-size:.83rem;color:#54655d;gap:20px;padding:14px 0 25px}
+footer .flat{font-size:inherit}
+dialog{background:#fffefa;border:1px solid #d9d9cf;color:inherit;padding:25px;border-radius:20px;max-width:min(510px,calc(100vw - 28px));max-height:90vh;max-height:90dvh;line-height:1.56}
+dialog::backdrop{background:#0e2e28a1;backdrop-filter:blur(3px)}
+dialog ol{padding-left:20px}
+dialog li{padding-left:4px;margin-bottom:12px;font-size:.94rem}
+dialog p{font-size:.91rem;color:#52665d;margin:14px 0}
+#removeDialog .actions{justify-content:flex-end}
+@media(max-width:800px){
+.wrap{width:calc(100% - 40px)}.readings{column-gap:22px;grid-template-columns:1fr minmax(270px,45%)}.screen{padding:21px 24px 14px}.key em{font-size:7px}.unit{display:none}#hint{font-size:.785rem}.take{gap:10px}.take .music{display:none}.take-info{font-size:.8rem}.port{display:none}}
+@media(max-width:640px){
+.wrap{width:calc(100% - 28px)}header{height:68px}.brand{gap:8px;font-size:1.35rem}.brand svg{width:33px;height:33px}.sep{height:16px;margin:0 1px}.subbrand{font-size:.78rem}.flat{font-size:.82rem;gap:5px}.flat .ico{width:17px}.connect{flex-wrap:wrap;gap:10px;border-radius:15px;margin:0 0 12px;padding:14px 15px}.device{flex:1 1 100%}#devInfo{font-size:.84rem}#devName,#input{font-size:1rem}#connect{width:100%}.screen{padding:17px 15px 13px}.studio{border-radius:17px}.status,#meta{font-size:.64rem;letter-spacing:.65px}.status span{gap:7px}.readings{margin:15px 0 15px;display:block}.timepanel{display:flex;justify-content:space-between;gap:7px;align-items:center}#clock{font-size:clamp(2.2rem,11.5vw,3.2rem)}.smallread{flex-direction:column;align-items:flex-end;gap:2px;font-size:.8rem;margin-top:0}.tinysep{display:none}.meters{grid-template-columns:1fr 1fr;gap:17px;margin-top:17px}.meter>div:first-child{gap:5px;font-size:.8rem}.meter output{font-size:1rem}.max{font-size:.68rem;margin-left:-4px}.bar{height:6px;mask:repeating-linear-gradient(to right,black 0 calc(6.25% - 2px),transparent calc(6.25% - 2px) 6.25%)}#roll{height:68px}#guide{top:24px;font-size:.79rem}#keyboard{height:53px}.key,.key.black{border-radius:0 0 1px 1px}.key em{display:none}.caption{font-size:.64rem}.transport{padding:13px 14px;gap:8px;display:grid;grid-template-columns:1fr 1fr}.transport button{min-width:0;min-height:45px;font-size:.88rem;gap:6px;padding:9px 4px}#hint{text-align:center;margin:1px 0 0;grid-column:span 2;font-size:.79rem}.library{margin-top:22px}h2{font-size:1.1rem}#storage{font-size:.76rem;gap:4px}.empty{padding:17px 14px;font-size:.835rem;gap:10px}.take{padding:13px 15px;flex-wrap:wrap}.take .music{display:grid;min-width:39px;width:39px;height:39px}.take .actions{width:100%;display:grid;grid-template-columns:1fr 1fr 42px}.take .actions button{font-size:.85rem;padding:8px 4px;gap:6px}.take .actions .ico{width:17px}.take-info{font-size:.79rem}footer{font-size:.78rem;align-items:flex-start;flex-direction:column;gap:0;padding-bottom:28px}footer .flat{min-height:34px}dialog{padding:17px}#notice{font-size:.85rem}}
+@media(max-width:359px){.subbrand,.sep,.max{display:none}.wrap{width:calc(100% - 20px)}.transport button{font-size:.79rem}.take .actions button{font-size:.78rem}.take .actions{grid-template-columns:1fr 1fr 35px}.delete{min-width:35px;width:35px}#storage{font-size:.7rem}.meter>div:first-child{font-size:.74rem}.meters{gap:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2.3c-1.3 1-2 1.2-2 2.7m0 3h.01"/></symbol>
+<symbol id="i-plug" viewBox="0 0 24 24"><path d="m12 8 6 6m-7-7 6 6m0-10-4 4m8 0-4 4M8 8l8 8-1 1a5.7 5.7 0 0 1-8-8zm-2 10-4 4"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" stroke-linejoin="round"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M3 6h18m-12 0V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M8 17V5l12-2v12M8 9l12-2"/><ellipse cx="5" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M5 9a7.5 7.5 0 0 1 13-2l2 4M4 13l2 4a7.5 7.5 0 0 0 13-2"/></symbol>
+</svg>
+<header class="wrap">
+  <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="#173933"/><path d="M10 10v28m7-15v15m7-28v28m7-15v15m7-14v14" stroke="#fffbec" stroke-width="4"/><circle cx="36" cy="13" r="5" fill="#ff936e"/></svg><span>Phím</span><span class="sep"></span><span class="subbrand">Thu piano MIDI</span></div>
+  <button class="flat" id="help"><svg class="ico"><use href="#i-help"/></svg>Hướng dẫn</button>
+</header>
+<main class="wrap">
+<h1 class="sr">Thu piano điện tử thành MIDI</h1>
+<section class="connect" aria-label="Nguồn MIDI">
+  <span class="port"><svg class="ico"><use href="#i-plug"/></svg></span>
+  <div class="device"><div id="devName">Chưa kết nối đàn</div><select hidden aria-label="Chọn cổng MIDI của đàn" id="input"></select><div id="devInfo">Cắm cáp USB MIDI từ đàn vào thiết bị, rồi cho phép truy cập MIDI.</div></div>
+  <button id="connect" class="primary">Kết nối đàn</button>
+</section>
+<section class="studio" aria-label="Bàn thu MIDI">
+  <div class="screen">
+    <div class="status"><span><i id="lamp"></i><b id="mode">Chờ kết nối</b></span><span id="meta">MIDI IN &nbsp;·&nbsp; 16 KÊNH</span></div>
+    <div class="readings">
+      <div class="timepanel">
+        <div id="clock" role="timer" aria-label="Thời gian thu">00:00<span>.00</span></div>
+        <div class="smallread"><span id="count">0 nốt</span><span class="tinysep"></span><span id="lastkey">Phím —</span></div>
+      </div>
+      <div class="meters">
+        <div class="meter"><div><span>Lực phím</span><span class="unit">Velocity</span><output id="vel">0</output><span class="max">/127</span></div><div class="bar"><span id="velbar"></span></div></div>
+        <div class="meter"><div><span>Pedal ngân</span><span class="unit">CC64</span><output id="sus">0</output><span class="max">/127</span></div><div class="bar"><span id="susbar"></span></div></div>
+      </div>
+    </div>
+    <div class="monitor">
+      <div class="scale" aria-hidden="true"></div>
+      <canvas id="roll" aria-hidden="true"></canvas>
+      <div id="guide">Chơi vài nốt để xem tín hiệu</div>
+      <div id="keyboard" aria-hidden="true"></div>
+    </div>
+    <div class="caption"><span>A0 <span class="line"></span> C8</span><span><b>CC66</b> <output id="sost">0</output> &nbsp; / &nbsp; <b>CC67</b> <output id="soft">0</output></span></div>
+  </div>
+  <div class="transport">
+    <button id="record" disabled class="rec"><span class="dot"></span><span id="recText">Bắt đầu thu</span></button>
+    <button id="demo" class="sample"><svg class="ico"><use href="#i-play"/></svg><span>Thử bản mẫu</span></button>
+    <span id="hint">Ghi đúng thời điểm, không ép nhịp.</span>
+  </div>
+</section>
+<p id="notice" aria-live="polite" role="status" hidden></p>
+<section class="library" aria-labelledby="takesHeading">
+  <div class="sectionbar"><h2 id="takesHeading">Bản thu <span id="takeCount">0</span></h2><span id="storage"><svg class="ico"><use href="#i-lock"/></svg><span id="saveInfo">Chỉ trên thiết bị này</span></span></div>
+  <div id="takes"><div class="empty"><svg class="ico"><use href="#i-music"/></svg><span>Khi dừng thu, bạn có thể nghe lại và tải tệp .mid tại đây.</span></div></div>
+</section>
+<footer><span>Không dùng micro. Không gửi bản thu lên mạng.</span><button class="flat" id="how">Cách kiểm tra pedal</button></footer>
+</main>
+<dialog id="instructions" aria-labelledby="instructionsHeading">
+<div class="dialogtop"><h2 id="instructionsHeading">Kết nối piano</h2><button class="symbol" id="closeHelp" aria-label="Đóng"><svg class="ico"><use href="#i-close"/></svg></button></div>
+<ol>
+<li><strong>Cắm cáp dữ liệu.</strong> Dùng cổng USB TO HOST / USB MIDI trên đàn. Với MIDI OUT 5 chân, dùng giao diện USB MIDI. Điện thoại Android có thể cần đầu chuyển OTG.</li>
+<li><strong>Mở trang bằng HTTPS.</strong> Dùng Chrome trên Windows hoặc Android có hỗ trợ Web MIDI, hoặc Edge trên Windows. Tránh trình duyệt nhúng trong ứng dụng.</li>
+<li><strong>Chọn Kết nối đàn.</strong> Cho phép truy cập MIDI rồi chọn đúng cổng vào. Nếu lỡ từ chối, mở quyền của trang trong trình duyệt và cho phép MIDI.</li>
+<li><strong>Thử lực phím và pedal.</strong> Nhìn các giá trị khi chơi nhẹ, mạnh và đạp chậm. CC64 là pedal ngân, CC66 là sostenuto, CC67 là pedal mềm. Nếu CC64 chỉ nhảy 0 và 127, trang không thể tạo thêm mức nửa pedal.</li>
+<li><strong>Bắt đầu thu → Dừng thu → Tải MIDI.</strong> Giữ trang mở và màn hình sáng. Để nghe đúng tiếng đàn, hãy nghe trực tiếp trên đàn. Tiếng nghe lại trên web chỉ mô phỏng.</li>
+</ol>
+<p>Tệp .mid chứa các thao tác chơi, không chứa âm thanh. Hãy tải tệp quan trọng trước khi xóa dữ liệu trình duyệt hoặc đổi thiết bị.</p>
+</dialog>
+<dialog id="removeDialog" aria-labelledby="removeHeading">
+<h2 id="removeHeading">Xóa bản thu?</h2><p id="removeDescription"></p><div class="actions"><button class="sample" id="cancelRemove">Giữ lại</button><button id="confirmRemove" class="danger">Xóa bản thu</button></div>
+</dialog>
+<noscript>Hãy bật JavaScript để ghi MIDI.</noscript>
+<script type="module">
+/**
+ * Standard MIDI File format 0, one track. No dependencies or global state.
+ * Input: [{timeMs: 123.5, bytes: [0x90, 60, 88]}, ...] (MIDI 1.0 channel
+ * voice/mode messages only, fully specified status on every event).
+ * Keep the original recording start as t=0; options.endTimeMs is relative
+ * to that same origin. The caller filters system/realtime and SysEx messages.
+ * The fixed 120 BPM is a timebase, not tempo detection or beat quantization:
+ * 1000 ticks per quarter x 2 quarters per second = 2000 ticks per second.
+ * Absolute rounding limits each event's clock error to <= 0.25 milliseconds.
+ */
+const PPQ = 1000;
+const MAX_DELTA = 0x0fffffff; // SMF variable-length quantities use <= 4 bytes.
+const PEDALS = [64, 66, 67];
+
+function checkTime(ms, label) {
+  if (!Number.isFinite(ms) || ms < 0 || ms > Number.MAX_SAFE_INTEGER / 2) {
+    throw new RangeError(label + ': expected finite nonnegative milliseconds within tick range');
+  }
+}
+
+function checkEvent(e, i) {
+  const label = 'events[' + i + ']';
+  if (!e || typeof e !== 'object') throw new TypeError(label + ': expected an event');
+  checkTime(e.timeMs, label + '.timeMs');
+  const b = e.bytes;
+  if (!Array.isArray(b) && !(b instanceof Uint8Array)) {
+    throw new TypeError(label + '.bytes: expected an Array or Uint8Array');
+  }
+  const s = b[0];
+  if (!Number.isInteger(s) || s < 0x80 || s > 0xef) {
+    throw new RangeError(label + ': expected MIDI channel status 0x80..0xEF');
+  }
+  if (b.length !== (s >= 0xc0 && s < 0xe0 ? 2 : 3)) {
+    throw new RangeError(label + ': wrong MIDI message length');
+  }
+  for (let k = 1; k < b.length; k++) {
+    if (!Number.isInteger(b[k]) || b[k] < 0 || b[k] > 127) {
+      throw new RangeError(label + ': data bytes must be 0..127');
+    }
+  }
+}
+
+export function encodeMIDI(events, options = {}) {
+  if (!Array.isArray(events)) throw new TypeError('events must be an Array');
+  if (!options || typeof options !== 'object' || Array.isArray(options)) {
+    throw new TypeError('options must be an object');
+  }
+  const endMs = options.endTimeMs === undefined ? 0 : options.endTimeMs;
+  checkTime(endMs, 'endTimeMs');
+  let ordered = true;
+  for (let i = 0; i < events.length; i++) {
+    checkEvent(events[i], i);
+    if (i && events[i].timeMs < events[i - 1].timeMs) ordered = false;
+  }
+  // Array.sort is stable (ES2019+); do not mutate a caller's capture buffer.
+  const timeline = ordered ? events : events.slice().sort((a, b) => a.timeMs - b.timeMs);
+  const lastMs = timeline.length ? timeline[timeline.length - 1].timeMs : 0;
+  const stop = Math.round(2 * Math.max(lastMs, endMs));
+
+  // Track lengths and all header integers are big-endian. Grow only as needed.
+  let buffer = new Uint8Array(1024);
+  let offset = 0;
+  function put(value) {
+    if (offset === buffer.length) {
+      const expanded = new Uint8Array(buffer.length * 2);
+      expanded.set(buffer);
+      buffer = expanded;
+    }
+    buffer[offset++] = value;
+  }
+  function write(bytes) {
+    for (let i = 0; i < bytes.length; i++) put(bytes[i]);
+  }
+  write([0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, PPQ >> 8, PPQ & 255]);
+  write([0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, 0]);
+  const trackStart = offset;
+  write([0, 0xff, 0x51, 3, 0x07, 0xa1, 0x20]); // 500000 microseconds / quarter
+
+  function vlq(n) {
+    if (n >= 0x200000) put(0x80 | ((n >>> 21) & 127));
+    if (n >= 0x4000) put(0x80 | ((n >>> 14) & 127));
+    if (n >= 0x80) put(0x80 | ((n >>> 7) & 127));
+    put(n & 127);
+  }
+  let cursor = 0;
+  function advance(tick) {
+    let gap = tick - cursor;
+    // For rests exceeding a single SMF delta, insert inert, empty text events.
+    while (gap > MAX_DELTA) {
+      vlq(MAX_DELTA);
+      write([0xff, 0x01, 0]);
+      gap -= MAX_DELTA;
+    }
+    vlq(gap);
+    cursor = tick;
+  }
+
+  // Counts, not booleans: retriggered keys can have matching Note Off pairs.
+  const held = new Uint32Array(16 * 128);
+  const pedal = new Uint8Array(16 * 128);
+  for (const {timeMs, bytes} of timeline) {
+    advance(Math.round(2 * timeMs));
+    write(bytes);
+    const status = bytes[0], kind = status & 0xf0, base = (status & 15) * 128;
+    const key = bytes[1], value = bytes[2], index = base + key;
+    if (kind === 0x90 && value !== 0) held[index]++;
+    else if (kind === 0x80 || kind === 0x90) {
+      if (held[index]) held[index]--;
+    } else if (kind === 0xb0) {
+      if (PEDALS.includes(key)) pedal[index] = value;
+      if (key === 120 || key >= 123) held.fill(0, base, base + 128);
+      if (key === 121) pedal.fill(0, base, base + 128);
+    }
+  }
+  // A stop/disconnection can leave keys or partially depressed pedals active.
+  // Append releases only where needed, without rewriting the captured bytes.
+  for (let ch = 0; ch < 16; ch++) {
+    const base = ch * 128;
+    for (let note = 0; note < 128; note++) {
+      for (let n = held[base + note]; n > 0; n--) {
+        advance(stop);
+        write([0x80 | ch, note, 0]);
+      }
+    }
+    for (const cc of PEDALS) {
+      if (pedal[base + cc] !== 0) {
+        advance(stop);
+        write([0xb0 | ch, cc, 0]);
+      }
+    }
+  }
+  advance(stop);
+  write([0xff, 0x2f, 0]);
+  if (offset - trackStart > 0xffffffff) throw new RangeError('MIDI track too large');
+  new DataView(buffer.buffer).setUint32(trackStart - 4, offset - trackStart, false);
+  return buffer.slice(0, offset);
+}
+
+
+// All recorder state, MIDI capture, local preview, and storage live in this tab.
+const supported=!!window.isSecureContext&&typeof navigator.requestMIDIAccess==='function';
+const el=id=>document.getElementById(id);
+const set=(id,txt)=>el(id).textContent=txt;
+const icon=k=>'<svg class="ico" aria-hidden="true"><use href="#i-'+k+'"/></svg>';
+const fmt=(ms,dec=false)=>{
+  let units=Math.floor(Math.max(0,ms)/10),s=Math.floor(units/100),m=Math.floor(s/60);
+  const two=n=>String(n).padStart(2,'0');
+  return two(m)+':'+two(s%60)+(dec?'.'+two(units%100):'')
+};
+const keyName=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
+const prettyDate=ts=>new Date(ts).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+const makeId=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+const noteOn=b=>(b[0]&240)===144&&b[2]>0;
+let access=null,port=null,desired='',requesting=false,opening=false,portToken=0,recording=null,preview=null,db=null,storageOK=false,context=null,removing=null,locked=null;
+let allTakes=[],sample=null,emptyTemplate=el('takes').innerHTML;
+const live=new Map(),pedals=new Map(),keyElements=new Map();
+let monitorNotes=[],activeMarks=new Map(),heldVisual=new Map(),shownNotes=0,firstMsg=0;
+const roll=el('roll'),gx=roll.getContext('2d');
+function message(text='',warn=false){
+  el('notice').hidden=!text;
+  el('notice').classList.toggle('warn',warn);set('notice',text)
+}
+function timeRead(ms){
+  let f=fmt(ms,true);
+  if(el('clock').textContent!==f)el('clock').innerHTML=f.slice(0,-3)+'<span>'+f.slice(-3)+'</span>'
+}
+function mode(txt,value=''){set('mode',txt);el('lamp').dataset.state=value}
+function hint(){
+  const on=port&&port.state!=='disconnected'&&!opening;
+  el('record').disabled=(!on&&!recording)||!!preview;
+  el('connect').disabled=!supported||!!recording||requesting||opening;
+  el('input').disabled=!!recording||opening;
+  el('demo').disabled=!!recording;
+  el('record').classList.toggle('busy',!!recording);
+  set('recText',recording?'Dừng thu':'Bắt đầu thu');
+  el('demo').innerHTML=preview?icon('stop')+'Dừng nghe':icon('play')+'Thử bản mẫu';
+  if(recording)mode('Đang thu','rec');
+  else if(preview)mode(preview.take.demo?'Đang nghe mẫu':'Đang nghe lại','on');
+  else if(on)mode('Sẵn sàng','on');
+  else mode(access?'Chờ đàn':'Chờ kết nối');
+  set('hint',recording?'Giữ trang mở cho đến khi dừng thu.':preview?'Tiếng mô phỏng, không phải âm thanh gốc.':'Ghi đúng thời điểm, không ép nhịp.');
+  for(const b of document.querySelectorAll('[data-play]')){
+    b.disabled=!!recording;
+    const playing=b.dataset.play===preview?.take.id;
+    b.innerHTML=playing?icon('stop')+'Dừng':icon('play')+'Nghe lại';
+    b.closest('.take').classList.toggle('playing',playing)
+  }
+}
+let w=0;
+for(let k=21;k<=108;k++){
+  const black=[1,3,6,8,10].includes(k%12),d=document.createElement('div');
+  d.className='key'+(black?' black':'');
+  if(black)d.style.left=(w*100/52-.61)+'%';
+  if(k%12===0)d.innerHTML='<em>'+keyName(k)+'</em>';
+  el('keyboard').append(d);keyElements.set(k,{d,x:(w+(black?0:.5))/52});if(!black)w++
+}
+function resize(){
+  const scale=Math.min(2,window.devicePixelRatio||1);
+  roll.width=Math.max(1,Math.round(roll.clientWidth*scale));roll.height=Math.max(1,Math.round(roll.clientHeight*scale))
+}
+window.addEventListener('resize',resize);resize();
+function meter(id,n){set(id,n);el(id+'bar').style.width=n?Math.max(1,n*100/127)+'%':'0%'}
+function setCount(n){shownNotes=n;set('count',n.toLocaleString('vi-VN')+' nốt')}
+function clearVisual(){
+  monitorNotes=[];activeMarks.clear();heldVisual.clear();firstMsg=0;setCount(0);set('lastkey','Phím —');meter('vel',0);meter('sus',0);
+  set('soft',0);set('sost',0);set('meta','MIDI IN · 16 KÊNH');
+  for(let {d}of keyElements.values())d.classList.remove('pressed');
+  el('guide').hidden=false;gx.clearRect(0,0,roll.width,roll.height)
+}
+function pressed(k,delta){
+  const n=Math.max(0,(heldVisual.get(k)||0)+delta);
+  heldVisual.set(k,n);keyElements.get(k)?.d.classList.toggle('pressed',!!n)
+}
+function endMark(index,stamp){
+  const q=activeMarks.get(index);
+  if(q?.length){q.shift().off=stamp;pressed(index%128,-1);if(!q.length)activeMarks.delete(index)}
+}
+function visual(b,stamp){
+  const [st,k,v]=b,kind=st&240,ch=st&15,idx=ch*128+k;
+  if(!firstMsg)firstMsg=stamp;
+  set('meta',(preview?'PHÁT':'MIDI IN')+' · KÊNH '+String(ch+1).padStart(2,'0'));
+  if(noteOn(b)){
+    el('guide').hidden=true;
+    setCount(shownNotes+1);set('lastkey',keyName(k));meter('vel',v);
+    const mark={stamp,k,v};monitorNotes.push(mark);
+    if(!activeMarks.has(idx))activeMarks.set(idx,[]);
+    activeMarks.get(idx).push(mark);pressed(k,1)
+  }else if(kind===128||kind===144)endMark(idx,stamp);
+  else if(kind===176){
+    if(k===64)meter('sus',v);
+    if(k===66)set('sost',v);
+    if(k===67)set('soft',v);
+    if(k===121){meter('sus',0);set('sost',0);set('soft',0)}
+    if(k===120||k>=123)for(const [idx,q]of activeMarks)if((idx>>7)===ch)while(q.length)endMark(idx,stamp)
+  }
+}
+function draw(now){
+  const H=roll.height,W=roll.width;
+  gx.clearRect(0,0,W,H);
+  monitorNotes=monitorNotes.filter(m=>m.off==null||now-m.off<=2300);
+  for(const m of monitorNotes){
+    const x=keyElements.get(m.k)?.x;if(x==null)continue;
+    const y1=H-Math.max(0,now-m.stamp)/2300*H,y2=m.off==null?H:H-Math.max(0,now-m.off)/2300*H;
+    gx.fillStyle='rgba('+(m.v>=95?'255,151,109,':'133,230,188,')+(.34+.65*m.v/127)+')';
+    const width=Math.max(2,Math.round(W/86));
+    gx.fillRect(Math.round(x*W-width/2),Math.min(y1,y2-3),width,Math.max(3,y2-y1))
+  }
+}
+let lastDraw=-1;
+function tick(){
+  const now=performance.now();
+  if(now-lastDraw>=27){
+    if(recording)timeRead(now-recording.start);
+    if(preview)playFrame(now);
+    if(monitorNotes.length)draw(now);
+    lastDraw=now
+  }
+  requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick);
+function remember(b){
+  const [s,k,v]=b,idx=(s&15)*128+k,kind=s&240;
+  if(noteOn(b)){
+    if(!live.has(idx))live.set(idx,[]);
+    live.get(idx).push(b)
+  }else if(kind===128||kind===144){
+    const q=live.get(idx);if(q?.length){q.shift();if(!q.length)live.delete(idx)}
+  }else if(kind===176){
+    if([64,66,67].includes(k)){if(v)pedals.set(idx,b);else pedals.delete(idx)}
+    if(k===121)for(const idx of pedals.keys())if((idx>>7)===(s&15))pedals.delete(idx);
+    if(k===120||k>=123)for(const idx of live.keys())if((idx>>7)===(s&15))live.delete(idx)
+  }
+}
+function valid(b){return b&&b[0]>=128&&b[0]<=239&&b.length===(b[0]>=192&&b[0]<224?2:3)&&b[1]<=127&&(b.length===2||b[2]<=127)}
+function onMessage(e){
+  if(e.target!==port||!valid(e.data))return;
+  const b=Array.from(e.data),now=performance.now();
+  let stamp=Number(e.timeStamp);
+  if(stamp>1e12)stamp-=performance.timeOrigin;
+  if(!Number.isFinite(stamp)||stamp<=0||stamp>now+1000)stamp=now;
+  remember(b);
+  if(recording){
+    const t=Math.max(0,stamp-recording.start);
+    recording.events.push({timeMs:t,bytes:b});
+    if(noteOn(b))recording.notes++;
+    recording.last=Math.max(recording.last,t)
+  }
+  if(!preview)visual(b,stamp)
+}
+function resetLive(){live.clear();pedals.clear();if(!preview)clearVisual()}
+function detach(){
+  portToken++;opening=false;
+  if(port){const prev=port;port=null;prev.removeEventListener('midimessage',onMessage);try{prev.close().catch(()=>{})}catch{}}
+  resetLive()
+}
+function listInputs(){return access?[...access.inputs.values()].filter(p=>p.state!=='disconnected'):[]}
+function fillInputs(ports,selection){
+  const pick=el('input');pick.replaceChildren();
+  for(const [i,p]of ports.entries()){
+    const opt=document.createElement('option');opt.value=p.id;opt.textContent=p.name||('Cổng MIDI '+(i+1));pick.append(opt)
+  }
+  pick.hidden=!ports.length;el('devName').hidden=!!ports.length;if(selection)pick.value=selection
+}
+async function openPort(next){
+  if(recording)return;
+  if(port&&port===next){hint();return}
+  detach();const token=++portToken;opening=true;hint();set('devInfo','Đang mở cổng MIDI…');
+  try{
+    await next.open();
+    if(token!==portToken||next.state==='disconnected')return;
+    port=next;desired=next.id;next.addEventListener('midimessage',onMessage);
+    set('devInfo','Đã kết nối. Thử phím và pedal, rồi bấm Bắt đầu thu.');
+    el('connect').innerHTML=icon('refresh')+'Quét lại';
+  }catch(err){
+    if(token===portToken)set('devInfo','Không mở được cổng. Hãy đóng ứng dụng khác đang dùng đàn rồi quét lại.')
+  }finally{if(token===portToken){opening=false;hint()}}
+}
+function refresh(manual=false){
+  if(!access)return;
+  const ports=listInputs();
+  if(port&&!ports.includes(port)){
+    if(recording)stopCapture('Mất kết nối đàn. ');
+    detach();
+  }
+  const wanted=ports.find(p=>p.id===desired);
+  const next=port||wanted||ports[0];
+  fillInputs(ports,next?.id);
+  if(!next){
+    if(opening)detach();
+    set('devName','Chưa thấy cổng MIDI');
+    set('devInfo','Kiểm tra cáp dữ liệu, cổng USB TO HOST và nguồn đàn, rồi quét lại.');
+    el('connect').innerHTML=icon('refresh')+'Quét lại';hint();return
+  }
+  if(!port&&!opening)openPort(next);
+  else hint()
+}
+async function connect(){
+  if(!supported||recording||opening||requesting)return;
+  requesting=true;hint();
+  try{
+    const newAccess=await navigator.requestMIDIAccess({sysex:false});
+    if(access!==newAccess){
+      access?.removeEventListener('statechange',portChange);
+      access=newAccess;
+      access.addEventListener('statechange',portChange)
+    }
+    refresh(true)
+  }catch(err){
+    if(port)detach();
+    fillInputs([]);set('devName','Chưa truy cập được MIDI');
+    set('devInfo',['SecurityError','NotAllowedError'].includes(err.name)?'Hãy cho phép MIDI trong quyền của trang rồi kết nối lại. Mở bằng trình duyệt chính, không dùng khung nhúng.':'Trình duyệt chưa mở được MIDI. Kiểm tra cáp, đóng ứng dụng đang dùng đàn và thử lại.');
+    set('connect','Thử kết nối lại')
+  }finally{requesting=false;hint()}
+}
+function portChange(e){
+  if(e.port?.type&&e.port.type!=='input')return;
+  if(e.port===port&&e.port.state==='disconnected'){
+    if(recording)stopCapture('Mất kết nối đàn. ');
+    detach()
+  }
+  refresh()
+}
+el('connect').onclick=connect;
+el('input').onchange=()=>{const p=listInputs().find(x=>x.id===el('input').value);if(p&&!recording){desired=p.id;openPort(p)}};
+const dbName='phim.midi.recorder.v1:'+location.pathname;
+function guardStorage(){storageOK=false;set('saveInfo','Chỉ giữ trong thẻ này')}
+function storeTake(take,remove=false){
+  if(!db||!storageOK)return Promise.reject(new Error('no storage'));
+  return new Promise((yes,no)=>{
+    const tx=db.transaction('takes','readwrite'),os=tx.objectStore('takes');
+    tx.oncomplete=()=>yes();tx.onabort=()=>no(tx.error);tx.onerror=()=>no(tx.error);
+    if(remove)os.delete(take.id);else os.put(take)
+  })
+}
+function openShelf(){
+  if(!globalThis.indexedDB){guardStorage();return}
+  const req=indexedDB.open(dbName,1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('takes',{keyPath:'id'});
+  req.onerror=req.onblocked=guardStorage;
+  req.onsuccess=()=>{
+    db=req.result;storageOK=true;set('saveInfo','Lưu trong trình duyệt');
+    db.onversionchange=()=>{db.close();db=null;guardStorage()};
+    const read=db.transaction('takes').objectStore('takes').getAll();
+    read.onerror=guardStorage;
+    read.onsuccess=()=>{
+      const ids=new Set(allTakes.map(t=>t.id));
+      for(const t of read.result)if(!ids.has(t.id)&&Array.isArray(t.events))allTakes.push(t);
+      allTakes.sort((a,b)=>b.created-a.created);renderShelf()
+    }
+  }
+}
+try{openShelf()}catch{guardStorage()}
+function makeTake(events,endTimeMs,notes,demo=false){
+  const created=Date.now(),title=demo?'Bản mẫu · Sương sớm':'Bản thu '+new Date(created).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  return {id:makeId(),title,created,events,endTimeMs,notes,demo,source:demo?'Mô phỏng':port?.name||'USB MIDI'}
+}
+function download(t){
+  try{
+    const data=encodeMIDI(t.events,{endTimeMs:t.endTimeMs}),a=document.createElement('a');
+    const obj=URL.createObjectURL(new Blob([data],{type:'audio/midi'}));
+    a.href=obj;a.download=t.demo?'Phim-Suong-som.mid':'Phim-'+new Date(t.created).toISOString().replace(/[:.]/g,'-').replace('T','_')+'.mid';
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(obj),60000);
+    message('Đã tạo '+a.download+'. Nếu chưa thấy, kiểm tra mục Tải xuống của trình duyệt.')
+  }catch{message('Không thể tạo MIDI. Vui lòng giữ thẻ này mở và thử tải lại bản thu.',true)}
+}
+function renderShelf(){
+  const list=el('takes');list.replaceChildren();
+  const takes=sample?[...allTakes,sample]:allTakes;
+  set('takeCount',allTakes.length);
+  if(!takes.length){list.innerHTML=emptyTemplate;return}
+  for(const t of takes){
+    const item=document.createElement('article');item.className='take';
+    item.innerHTML='<span class="music">'+icon('music')+'</span><div class="details"><div class="take-name"></div><div class="take-info"></div></div><div class="actions"><button class="sample play">Nghe lại</button><button class="primary download">'+icon('down')+'Tải MIDI</button><button class="symbol delete">'+icon('bin')+'</button></div>';
+    const q=sel=>item.querySelector(sel);
+    q('.take-name').textContent=t.title;
+    q('.take-info').textContent=fmt(t.endTimeMs,true)+' · '+t.notes.toLocaleString('vi-VN')+' nốt'+(t.demo?' · Dữ liệu mẫu':' · '+prettyDate(t.created));
+    q('.play').dataset.play=t.id;q('.play').onclick=()=>preview?.take===t?endPreview():startPreview(t);
+    q('.download').onclick=()=>download(t);
+    q('.delete').setAttribute('aria-label',(t.demo?'Ẩn bản mẫu':'Xóa '+t.title));
+    q('.delete').onclick=()=>{
+      if(t.demo){if(preview?.take===t)endPreview();sample=null;renderShelf();return}
+      removing=t;set('removeDescription',t.title+' sẽ bị xóa khỏi trình duyệt. Tệp đã tải không bị ảnh hưởng.');el('removeDialog').showModal();el('cancelRemove').focus()
+    };list.append(item)
+  }
+  hint()
+}
+el('cancelRemove').onclick=()=>{el('removeDialog').close();removing=null};
+el('confirmRemove').onclick=async()=>{
+  const t=removing;if(!t)return;removing=null;el('removeDialog').close();
+  if(preview?.take===t)endPreview();
+  if(db&&storageOK){
+    try{await storeTake(t,true)}catch{message('Không thể xóa bản đã lưu. Hãy kiểm tra quyền lưu trữ của trình duyệt.',true);return}
+  }
+  allTakes=allTakes.filter(x=>x!==t);renderShelf();message('Đã xóa bản thu khỏi danh sách.')
+};
+async function keepAwake(){
+  const current=recording;
+  if(!current||!navigator.wakeLock||document.visibilityState!=='visible'||locked)return;
+  try{const req=await navigator.wakeLock.request('screen');if(current!==recording){req.release().catch(()=>{});return}
+    locked=req;req.addEventListener('release',()=>{if(locked===req)locked=null})
+  }catch{}
+}
+document.addEventListener('visibilitychange',()=>{if(recording&&document.visibilityState==='visible')keepAwake()});
+function startCapture(){
+  if(!port||port.state==='disconnected'||preview||opening)return;
+  const start=performance.now();
+  clearVisual();timeRead(0);message();
+  recording={events:[],start,notes:0,last:0};
+  for(const b of [...pedals.values(),...[...live.values()].flat()]){
+    recording.events.push({timeMs:0,bytes:b.slice()});if(noteOn(b))recording.notes++;visual(b,start)
+  }
+  hint();keepAwake()
+}
+function stopCapture(prefix=''){
+  if(!recording)return;
+  const r=recording,end=Math.max(r.last,performance.now()-r.start,0);recording=null;
+  if(locked){locked.release().catch(()=>{});locked=null}
+  timeRead(end);hint();
+  if(!r.events.length){message(prefix+'Chưa nhận được nốt hoặc tín hiệu MIDI nào. Hãy kiểm tra cổng vào rồi thử lại.',true);return}
+  const t=makeTake(r.events,end,r.notes);
+  allTakes.unshift(t);renderShelf();
+  message(prefix+(t.notes?'Đã dừng thu. Chọn Tải MIDI ở bản thu bên dưới.':'Chỉ nhận được tín hiệu điều khiển, không có nốt. Kiểm tra cổng vào.'),!!prefix||!t.notes);
+  storeTake(t).catch(()=>{guardStorage();message(prefix+'Bản thu đang ở trong bộ nhớ tạm. Hãy tải MIDI trước khi đóng thẻ.',true)})
+}
+el('record').onclick=()=>recording?stopCapture():startCapture();
+window.addEventListener('beforeunload',e=>{if(recording||(!storageOK&&allTakes.length)){e.preventDefault();e.returnValue=''}});
+window.addEventListener('pagehide',()=>{if(recording)stopCapture('Trang bị đóng. ');if(preview)endPreview()});
+el('help').onclick=el('how').onclick=()=>el('instructions').showModal();
+el('closeHelp').onclick=()=>el('instructions').close();
+function renderPreviewState(){
+  clearVisual();
+  const now=performance.now();
+  for(const b of [...pedals.values(),...[...live.values()].flat()])visual(b,now)
+}
+function endPreview(){
+  if(!preview)return;
+  const pr=preview;preview=null;
+  if(pr.audio){
+    const t=pr.audio.currentTime;
+    pr.bus.gain.cancelScheduledValues(t);pr.bus.gain.setTargetAtTime(0,t,.01);
+    for(const v of pr.voices){try{v.osc.stop(t+.06)}catch{}}
+    setTimeout(()=>{try{pr.bus.disconnect()}catch{}},160)
+  }
+  renderPreviewState();timeRead(pr.take.endTimeMs);setCount(pr.take.notes);hint()
+}
+function sound(pr,b,when){
+  if(!pr.audio)return;
+  const [s,k,v]=b,ch=s&15,kind=s&240,n=ch*128+k;
+  const release=(voice,instant=false)=>{
+    if(voice.ended)return;
+    voice.ended=true;const time=instant ? .008 : .045+pr.sus[ch]/127*.12;
+    const level=Math.max(.0001,voice.peak*Math.exp(-Math.max(0,when-voice.start-.005)/voice.decay));
+    voice.gain.gain.cancelScheduledValues(when);voice.gain.gain.setValueAtTime(level,when);
+    voice.gain.gain.setTargetAtTime(.00001,when,time);
+    try{voice.osc.stop(when+time*8)}catch{}
+  };
+  const offIfFree=voice=>{if(!voice.held&&!voice.latched&&pr.sus[ch]<64)release(voice)};
+  if(noteOn(b)){
+    const a=pr.audio;
+    if(pr.voices.size>=116){const oldest=[...pr.voices].find(x=>!x.ended);if(oldest)release(oldest,true)}
+    const osc=a.createOscillator(),gain=a.createGain();
+    osc.setPeriodicWave(pr.wave);osc.frequency.value=440*Math.pow(2,(k-69)/12);
+    const peak=.145*Math.pow(v/127,1.55)*(1-pr.soft[ch]/350);
+    const decay=1.65-(k/127)*1.26;
+    gain.gain.setValueAtTime(0,when);gain.gain.linearRampToValueAtTime(peak,when+.005);gain.gain.setTargetAtTime(.00001,when+.005,decay);
+    osc.connect(gain);gain.connect(pr.bus);const voice={n,ch,osc,gain,held:true,latched:false,start:when,peak,decay};
+    pr.voices.add(voice);osc.onended=()=>{pr.voices.delete(voice);osc.disconnect();gain.disconnect()};osc.start(when);osc.stop(when+14)
+  }else if(kind===128||kind===144){
+    for(const q of pr.voices)if(q.n===n&&q.held&&!q.ended){q.held=false;offIfFree(q);break}
+  }else if(kind===176){
+    if(k===64)pr.sus[ch]=v;
+    if(k===67)pr.soft[ch]=v;
+    if(k===121){pr.sus[ch]=0;pr.soft[ch]=0}
+    const down=k===66&&v>=64&&pr.sost[ch]<64;
+    if(k===66||k===121)pr.sost[ch]=k===121?0:v;
+    for(const q of pr.voices)if(q.ch===ch&&!q.ended){
+      if(k===120){release(q,true);continue}
+      if(k>=123)q.held=false;
+      if(down&&q.held)q.latched=true;
+      if((k===66&&v<64)||k===121)q.latched=false;
+      offIfFree(q)
+    }
+  }
+}
+function playFrame(now){
+  const p=preview;if(!p||p.start==null)return;
+  const elapsed=p.audio?(p.audio.currentTime-p.contextStart)*1000:now-p.start;
+  const events=p.take.events;
+  if(p.audio)while(p.soundIndex<events.length&&events[p.soundIndex].timeMs<=elapsed+85){
+    const e=events[p.soundIndex++];sound(p,e.bytes,Math.max(p.audio.currentTime,p.contextStart+e.timeMs/1000))
+  }
+  while(p.index<events.length&&events[p.index].timeMs<=elapsed){
+    const e=events[p.index++];visual(e.bytes,now-elapsed+e.timeMs)
+  }
+  timeRead(Math.min(p.take.endTimeMs,elapsed));
+  if(elapsed>=p.take.endTimeMs)endPreview()
+}
+async function startPreview(t){
+  if(recording)return;
+  if(preview)endPreview();clearVisual();message();timeRead(0);
+  const p=preview={take:t,index:0,soundIndex:0,voices:new Set(),sus:new Uint8Array(16),soft:new Uint8Array(16),sost:new Uint8Array(16)};hint();
+  try{
+    const Constructor=window.AudioContext||window.webkitAudioContext;
+    const a=context??=new Constructor();await a.resume();
+    if(p!==preview)return;
+    p.wave=a.createPeriodicWave(new Float32Array(7),new Float32Array([0,1,.28,.155,.064,.034,.014]));
+    p.bus=a.createGain();p.bus.gain.value=.8;p.bus.connect(a.destination);
+    p.audio=a;p.contextStart=a.currentTime+.055;
+  }catch{message('Không mở được âm thanh. Vẫn có thể xem phím và tải MIDI.',true)}
+  if(p===preview)p.start=performance.now();
+}
+function createSample(){
+  const ev=[];let notes=0;
+  const send=(timeMs,...bytes)=>ev.push({timeMs,bytes});
+  const key=(t,k,v,d)=>{send(t,144,k,v);send(t+d,128,k,38);notes++};
+  const chords=[[48,55,64,67,71,72,76],[45,52,60,64,67,71,72],[41,48,57,60,64,67,72],[43,50,59,62,65,69,71],[36,48,55,64,67,72,76]];
+  chords.forEach((c,i)=>{
+    const t=i*1660;send(t,176,64,0);send(t+40,176,64,48);send(t+125,176,64,103);
+    key(t,c[0],64,980);key(t+180,c[1],48,730);
+    const melody=i===4?[2,3,4,5,6]:[2,3,4,5,6,4];
+    melody.forEach((n,j)=>key(t+347+j*(i===4?70:207),c[n],[57,72,84,106,79,55][j],i===4?1210:248));
+    send(t+(i===4?1950:1540),176,64,54);send(t+(i===4?2180:1630),176,64,0)
+  });
+  ev.sort((a,b)=>a.timeMs-b.timeMs);return makeTake(ev,9210,notes,true)
+}
+el('demo').onclick=()=>{
+  if(preview){endPreview();return}
+  if(recording)return;
+  if(!sample){sample=createSample();renderShelf()}
+  startPreview(sample)
+};
+hint();
+if(!supported){
+  el('connect').disabled=true;
+  set('devName',!window.isSecureContext?'Cần kết nối an toàn':'Chưa hỗ trợ Web MIDI');
+  set('devInfo',!window.isSecureContext?'Mở trang bằng HTTPS hoặc localhost để kết nối đàn. Bạn vẫn có thể thử bản mẫu.':'Hãy mở bằng Chrome trên thiết bị hỗ trợ USB MIDI hoặc Edge trên Windows. Bạn vẫn có thể thử bản mẫu.');
+}
+
+</script>
+</body>
+</html>
